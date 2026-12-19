@@ -5,7 +5,7 @@
  * Op de iPad mag geluid pas na een tik; daarom maakt het eerste `pointerdown` de audio wakker.
  * Werkt er geen audio (of staat het geluid uit), dan gebeurt er gewoon niets.
  */
-import { brabbelPlan } from './gebrabbel';
+import { brabbelPlan, type Blip } from './gebrabbel';
 
 const SLEUTEL = 'kralingse-plas-party/geluid';
 
@@ -67,13 +67,11 @@ function toon(
 }
 
 /**
- * Pommie brabbelt een zin. `bijLetters` krijgt na elke blip hoeveel tekens er te zien zijn,
- * zodat de tekst meeloopt. Geeft een functie terug die het gebrabbel stopt.
+ * Pommie brabbelt een zin (volgens `plan`, zodat de tekst in beeld kan meelopen).
+ * Geeft een functie terug die het gebrabbel stopt.
  */
-export function brabbel(tekst: string, bijLetters?: (n: number) => void): () => void {
-  const plan = brabbelPlan(tekst);
+export function brabbel(tekst: string, plan: Blip[] = brabbelPlan(tekst)): () => void {
   const a = audio();
-  const timers: ReturnType<typeof setTimeout>[] = [];
   let filter: BiquadFilterNode | null = null;
   if (a) {
     // Laag en wat dof, als een beer: een lowpass-filter over een driehoeksgolf met wat blokgolf.
@@ -87,9 +85,7 @@ export function brabbel(tekst: string, bijLetters?: (n: number) => void): () => 
       toon({ ctx: a.ctx, uit: filter }, b.toon * 2, nu + b.start, b.duur * 0.8, { type: 'square', volume: 0.06 });
     }
   }
-  if (bijLetters) for (const b of plan) timers.push(setTimeout(() => bijLetters(b.tekstTot), (b.start + b.duur) * 1000));
   return () => {
-    timers.forEach(clearTimeout);
     if (filter && ctx) {
       // Meteen stil: het filter loskoppelen.
       try {

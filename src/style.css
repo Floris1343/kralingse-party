@@ -373,4 +373,9 @@ h1, h2, h3 { font-family: var(--kp-font-kop); margin: 0; }
   z-index: 100;
 }
 /* Het deel van de tekst dat Pommie nog moet zeggen: wel ruimte, nog niet te zien */
-.ballon-nog { opacity: 0; }
+.ballon-woord { white-space: nowrap; }
+/* De tekst komt soepel tevoorschijn: elke letter vervaagt zacht in beeld (vertraging per letter in pommie.ts). */
+.ballon-letter { animation: letter-in 260ms ease-out both; }
+.ballon-klaar .ballon-letter { animation: none; }
+@keyframes letter-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ballon-letter { animation: none; } }

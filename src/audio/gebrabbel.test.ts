@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brabbelPlan, lettergrepen, MAX_BLIPS } from './gebrabbel';
+import { brabbelPlan, letterTijden, lettergrepen, MAX_BLIPS } from './gebrabbel';
 
 describe('het gebrabbel van Pommie (§12)', () => {
   it('telt de lettergrepen als groepjes klinkers', () => {
@@ -35,6 +35,23 @@ describe('het gebrabbel van Pommie (§12)', () => {
     for (let i = 1; i < plan.length; i++) {
       expect(plan[i].start).toBeGreaterThan(plan[i - 1].start);
       expect(plan[i].tekstTot).toBeGreaterThanOrEqual(plan[i - 1].tekstTot);
+    }
+  });
+
+  it('de letters komen één voor één, gelijkmatig en zonder sprongen, in beeld', () => {
+    for (const tekst of ['Een vallende ster!', 'Gelijk! Floris en Bot 1 gooien opnieuw.', 'Hmm', 'Speel nu een minigame op de Switch! Kies er een voor 4 spelers.']) {
+      const plan = brabbelPlan(tekst, () => 0.5);
+      const tijden = letterTijden(plan, tekst.length);
+      expect(tijden).toHaveLength(tekst.length);
+      expect(tijden[0]).toBe(0);
+      for (let i = 1; i < tijden.length; i++) {
+        expect(tijden[i]).toBeGreaterThanOrEqual(tijden[i - 1]);
+        // Nooit een grote sprong tussen twee letters (vroeger kwam een hele lettergreep tegelijk).
+        expect(tijden[i] - tijden[i - 1]).toBeLessThan(0.12);
+      }
+      const laatste = plan.at(-1);
+      // Zonder klinkers geen gebrabbel: dan staat de tekst er meteen.
+      expect(tijden.at(-1)!).toBeLessThanOrEqual(laatste ? laatste.start + laatste.duur + 0.05 : 0);
     }
   });
 });

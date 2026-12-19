@@ -54,3 +54,22 @@ export function brabbelPlan(tekst: string, rnd: () => number = Math.random): Bli
   }
   return plan;
 }
+
+/**
+ * Wanneer elke letter van de tekst in beeld komt (in seconden), zodat de tekst soepel met het
+ * gebrabbel meeloopt: de letters van een blip worden gelijkmatig verdeeld over de tijd tot de
+ * volgende blip, in plaats van allemaal tegelijk.
+ */
+export function letterTijden(plan: Blip[], lengte: number): number[] {
+  const tijden: number[] = [];
+  let vorige = 0;
+  plan.forEach((b, k) => {
+    const eind = k + 1 < plan.length ? plan[k + 1].start : b.start + b.duur + BLIP_PAUZE;
+    const aantal = b.tekstTot - vorige;
+    for (let i = 0; i < aantal; i++) tijden.push(b.start + ((eind - b.start) * i) / aantal);
+    vorige = b.tekstTot;
+  });
+  // Tekst zonder klinkers (of een staartje): meteen.
+  while (tijden.length < lengte) tijden.push(tijden.at(-1) ?? 0);
+  return tijden;
+}

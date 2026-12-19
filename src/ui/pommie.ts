@@ -1,28 +1,48 @@
 /**
- * Pommie de pompoenbeer, de host (§12): een tekstballon met berengebrabbel. De tekst loopt mee
- * met het gebrabbel; de ballon houdt meteen zijn volle maat, zodat er niets verspringt.
+ * Pommie de pompoenbeer, de host (§12): een tekstballon met berengebrabbel. De tekst komt soepel
+ * tevoorschijn, letter voor letter met een zachte fade, in het tempo van het gebrabbel. De ballon
+ * houdt meteen zijn volle maat, zodat er niets verspringt.
  * Elke ballon kun je wegtikken (§11).
  */
+import { brabbelPlan, letterTijden } from '../audio/gebrabbel';
 import { brabbel } from '../audio/geluid';
 import { asset } from './asset';
 import { maak } from './onderdelen';
 
+/** Het geluid begint iets later dan nu (zie brabbel in geluid.ts); de letters lopen daarmee gelijk. */
+const GELUID_VERTRAGING = 0.03;
+
 /**
- * Laat de tekst in `p` meelopen met het gebrabbel. Geeft een functie terug die het stopt
- * en meteen de hele tekst laat zien.
+ * Laat de tekst in `p` soepel tevoorschijn komen, meelopend met het gebrabbel. Elke letter is
+ * een eigen span met een fade (alleen opacity, via CSS); de vertraging per letter volgt het
+ * gebrabbel. Woorden blijven heel, zodat de regels niet anders afbreken dan gewone tekst.
+ * Geeft een functie terug die het stopt en meteen de hele tekst laat zien.
  */
 export function brabbelIn(p: HTMLElement, tekst: string): () => void {
-  const zichtbaar = maak('span');
-  const nog = maak('span', 'ballon-nog', tekst);
-  p.replaceChildren(zichtbaar, nog);
-  const toon = (n: number) => {
-    zichtbaar.textContent = tekst.slice(0, n);
-    nog.textContent = tekst.slice(n);
-  };
-  const stop = brabbel(tekst, toon);
+  const plan = brabbelPlan(tekst);
+  const tijden = letterTijden(plan, tekst.length);
+  const delen: Node[] = [];
+  let woord: HTMLElement | null = null;
+  [...tekst].forEach((teken, i) => {
+    if (teken === ' ') {
+      woord = null;
+      delen.push(document.createTextNode(' '));
+      return;
+    }
+    if (!woord) {
+      woord = maak('span', 'ballon-woord');
+      delen.push(woord);
+    }
+    const letter = maak('span', 'ballon-letter', teken);
+    letter.style.animationDelay = `${Math.round((tijden[i] + GELUID_VERTRAGING) * 1000)}ms`;
+    woord.append(letter);
+  });
+  p.classList.remove('ballon-klaar');
+  p.replaceChildren(...delen);
+  const stop = brabbel(tekst, plan);
   return () => {
     stop();
-    toon(tekst.length);
+    p.classList.add('ballon-klaar');
   };
 }
 
