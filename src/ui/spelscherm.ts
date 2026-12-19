@@ -9,7 +9,7 @@ import { zeg } from '../data/teksten';
 import {
   BOOT_PRIJS, botActie, bewaar, dobbelen, draaiEindspelRad, gebruikItem, nachtTypen, nachtwinkelKeuze, ratjeKeuze,
   spelerAanZet, splitsingKeuze, stap, sterKeuze, sterPrijs, verwerkMinigame, wachtOpBot, winkelKeuze, zichtbareSterren,
-  EINDSPEL_REGELS, plaatsen, huidigType, vakje, annuleerItem, gooiStartworp, heeftDoel, startSpel, startwerper, stappenTotSter, type EindspelRegel, type GameState, type Gebeurtenis, type Splitsing,
+  EINDSPEL_REGELS, plaatsen, huidigType, vakje, annuleerItem, gooiStartworp, heeftDoel, startSpel, stappenTotSter, type EindspelRegel, type GameState, type Gebeurtenis, type Splitsing,
 } from '../logic';
 import { BordWeergave } from '../render/bordWeergave';
 import { asset } from './asset';
@@ -25,6 +25,7 @@ import { nieuwInVerslag } from './effectPlan';
 import { TEMPO } from './tempo';
 import { vakjeKleur } from '../render/vakjes';
 import { pommieZegt } from './pommie';
+import { toonStartworp } from './startworpScherm';
 import { toonBotRatje, vraagItem, vraagItemDoel, vraagNachtwinkel, vraagRatje, vraagWinkel } from './winkelScherm';
 import { toonAankondiging, toonBordBekijken, vraagMenuKeuze } from './beurtMenu';
 import { toonStartvolgorde } from './startvolgorde';
@@ -419,33 +420,21 @@ export function toonSpelscherm(root: HTMLElement, start: GameState, opties: { na
   }
 
   /**
-   * De startworp (§2): Pommie legt het uit, iedereen gooit om de beurt in het dobbelscherm
-   * (bots vanzelf, daarna tik je door), bij gelijk gooien alleen die opnieuw. Daarna de volgorde.
+   * De startworp (§2): Pommie legt het uit, daarna gooit iedereen op zijn eigen blok in een vak
+   * per speler (bots vanzelf). Bij gelijk gooien alleen die opnieuw. Daarna de volgorde.
    */
   async function startworpen() {
     weergave.overzicht(0);
     if (!s.verslag.some((g) => g.soort === 'startworp')) await pommie(zeg('startworp'));
-    while (actief && s.fase.soort === 'startworp') {
-      const speler = startwerper(s);
-      const sp = s.spelers[speler];
-      const opnieuw = s.startworpen[speler].length > 0;
-      await toonDobbelscherm(laag, speler, {
+    if (actief && s.fase.soort === 'startworp') {
+      await toonStartworp(laag, {
         state: () => s,
-        gooi: () => {
-          zet(gooiStartworp(s));
-          return [s.startworpen[speler].at(-1)!];
+        gooi: (speler) => {
+          zet(gooiStartworp(s, speler));
+          return s.startworpen[speler].at(-1)!;
         },
-      }, {
-        titel: opnieuw ? 'Startworp · opnieuw gooien' : 'Startworp · wie het hoogst gooit, begint',
-        vanzelf: sp.isBot,
-        wachtOpTik: sp.isBot,
-        uitslag: (w) => `${sp.naam} gooide ${w}`,
-        uitslagMs: TEMPO.startworpUitslag,
+        gelijk: (spelers) => pommieZegt(laag, zeg('startworpGelijk', namenLijst(spelers.map((i) => s.spelers[i].naam))), { klasse: 'boven-scherm' }),
       });
-      const gelijk = s.verslag.at(-1);
-      if (actief && gelijk?.soort === 'startworpGelijk') {
-        await pommie(zeg('startworpGelijk', namenLijst(gelijk.spelers.map((i) => s.spelers[i].naam))));
-      }
     }
     if (actief && s.fase.soort === 'startVolgorde') {
       await toonStartvolgorde(laag, s);

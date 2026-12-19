@@ -70,7 +70,7 @@ export type EindspelRegel = 'munten20' | 'extraSter' | 'goedkopeSter' | 'eeuwige
 
 /** Waar het spel op wacht. Het scherm toont de knoppen die bij de fase horen. */
 export type Fase =
-  /** De startworp (§2): `teGooien` = wie er dit rondje nog moet gooien (de eerste is aan de beurt). */
+  /** De startworp (§2): `teGooien` = wie er dit rondje nog moet gooien (in welke volgorde ook). */
   | { soort: 'startworp'; teGooien: number[] }
   /** De volgorde ligt vast; het spel wacht op "Start!". */
   | { soort: 'startVolgorde' }

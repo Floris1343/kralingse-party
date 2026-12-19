@@ -6,7 +6,7 @@
  * 3. resultaat: groot getal, bij een hoge worp confetti;
  * 4. terug naar het bord (het scherm vervaagt, het getal staat dan boven het figuur).
  * Items kies je in het keuzemenu aan het begin van de beurt; hier zie je het gekozen item
- * (map 4: twee of drie blokken, of de getallen van Kies-je-worp). Ook voor de startworp (§2).
+ * (map 4: twee of drie blokken, of de getallen van Kies-je-worp).
  * Heeft iemand je de Slakkendobbel gegeven, dan is het blok bruin en gooit het 1–3 (map 4:
  * dobbel-slakkendobbel). Met de Achteruitpet staat er bovenin dat je achteruit loopt.
  */
@@ -41,13 +41,13 @@ function tikOfTijd(el: HTMLElement, ms: number): Promise<void> {
 }
 
 /** Lichtstralen rond het blok (letterlijk uit dobbel-2-getikt.html). */
-const STRALEN = `<svg class="dobbel-stralen" width="560" height="560" viewBox="0 0 560 560" aria-hidden="true">${[
+export const STRALEN = `<svg class="dobbel-stralen" width="560" height="560" viewBox="0 0 560 560" aria-hidden="true">${[
   'M101 215 L45 194', 'M158 134 L119 88', 'M247 93 L237 34', 'M345 101 L366 45', 'M426 158 L472 119',
   'M467 247 L526 237', 'M459 345 L515 366', 'M402 426 L441 472', 'M313 467 L323 526', 'M215 459 L194 515',
   'M134 402 L88 441', 'M93 313 L34 323',
 ].map((d) => `<path d="${d}" stroke="#FFF3A0" stroke-width="10" stroke-linecap="round"></path>`).join('')}</svg>`;
 
-const FONKEL = (x: number, y: number, maat: number) =>
+export const FONKEL = (x: number, y: number, maat: number) =>
   `<svg class="fonkel" style="left:${x}px;top:${y}px" width="${maat}" height="${maat}" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0 Q11 9 20 10 Q11 11 10 20 Q9 11 0 10 Q9 9 10 0 Z" fill="#FFF3A0"></path></svg>`;
 
 const CONFETTI_KLEUREN = ['#FFFFFF', '#FFC928', '#F47B20', '#2FAE5B', '#2F7DE1', '#E8433A', '#E85AAE'];
@@ -80,7 +80,7 @@ const rustig = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').mat
  * uit beeld is, en daar klikt het blok op vast.
  * `tempo` maakt het ene blok wat sneller of trager dan het andere; de slakkendobbel is trager.
  */
-function maakBlok(max: number, tempo: number): Blok {
+export function maakBlok(max: number, tempo: number): Blok {
   const el = maak('div', 'blok');
   const draai = maak('div', 'blok-draai');
   // De kern: dichte binnenvlakken, zodat je in de ronde hoeken niet door het blok heen kijkt.
@@ -243,12 +243,10 @@ export interface DobbelActies {
 }
 
 export interface DobbelOpties {
-  /** Bovenin, bijvoorbeeld "Startworp · wie het hoogst gooit, begint". */
+  /** Bovenin, bijvoorbeeld "Het eindspel!". */
   titel?: string;
   /** Een bot: het blok gooit zelf. */
   vanzelf?: boolean;
-  /** Na de uitslag wachten op een tik ("Tik om verder te gaan"), zoals bij de startworp van een bot. */
-  wachtOpTik?: boolean;
   /** De tekst in de pil onder de uitslag (standaard: "Je loopt 7 stappen"). */
   uitslag?: (worp: number) => string;
   /** Hoe lang de uitslag blijft staan (standaard: TEMPO.worpUitslag, bij een bot TEMPO.botWorpUitslag). */
@@ -269,7 +267,7 @@ function itemRij(item: ItemSoort): HTMLElement {
   return rij;
 }
 
-function spelerPaneel(s: GameState, speler: number, startworp: boolean): HTMLElement {
+function spelerPaneel(s: GameState, speler: number): HTMLElement {
   const sp = s.spelers[speler];
   const f = figuur(sp.figuur);
   const plaats = plaatsen(s)[speler];
@@ -301,11 +299,6 @@ function spelerPaneel(s: GameState, speler: number, startworp: boolean): HTMLEle
     const items = maak('div', 'dobbel-items');
     items.append(itemRij(fase.gebruikt));
     paneel.append(maak('div', 'dobbel-lijn'), maak('span', 'label-hoofdletters', 'GEKOZEN ITEM'), items);
-  }
-  if (startworp) {
-    const worpen = s.startworpen[speler];
-    paneel.append(maak('div', 'dobbel-lijn'), maak('span', 'label-hoofdletters', 'STARTWORP'));
-    paneel.append(maak('p', 'dobbel-startuitleg', worpen.length ? `Gelijk gegooid! Eerder gooide je ${worpen.join(', ')}.` : 'Wie het hoogst gooit, mag beginnen.'));
   }
   return paneel;
 }
@@ -347,11 +340,10 @@ export async function toonDobbelscherm(laag: HTMLElement, speler: number, acties
 
   const bouw = () => {
     const s = acties.state();
-    const startworp = s.fase.soort === 'startworp';
     const fase = s.fase.soort === 'dobbelen' ? s.fase : null;
-    const max = startworp ? 10 : dobbelMax(s, speler);
+    const max = dobbelMax(s, speler);
     scherm.classList.toggle('slak', max < 10);
-    scherm.replaceChildren(spelerPaneel(s, speler, startworp), rechts);
+    scherm.replaceChildren(spelerPaneel(s, speler), rechts);
     rechts.replaceChildren();
     const sp = s.spelers[speler];
     if (opties.titel) {
@@ -439,13 +431,7 @@ export async function toonDobbelscherm(laag: HTMLElement, speler: number, acties
     midden.insertAdjacentHTML('beforeend', [FONKEL(-60, 40, 46), FONKEL(330, -20, 38), FONKEL(360, 250, 50), FONKEL(-30, 300, 34)].join(''));
     worpGeluid(hoog);
     if (hoog) rechts.append(confetti());
-    if (opties.wachtOpTik) {
-      // Bij de startworp van een bot blijft de uitslag staan tot iemand tikt.
-      rechts.append(maak('div', 'dobbel-hint dobbel-verder', 'Tik om verder te gaan'));
-      await new Promise<void>((r) => scherm.addEventListener('pointerdown', () => r(), { once: true }));
-    } else {
-      await tikOfTijd(scherm, opties.uitslagMs ?? (opties.vanzelf ? TEMPO.botWorpUitslag : TEMPO.worpUitslag));
-    }
+    await tikOfTijd(scherm, opties.uitslagMs ?? (opties.vanzelf ? TEMPO.botWorpUitslag : TEMPO.worpUitslag));
 
     // 4. naar het bord
     await scherm.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished;

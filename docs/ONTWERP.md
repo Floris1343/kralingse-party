@@ -18,10 +18,10 @@ Een bordspel in de stijl van Mario Party dat je speelt op een iPad. Het bord is 
 - Standaard: **4 deelnemers = 2 mensen + 2 bots**. In het opstartscherm moet in te stellen zijn wie mens of bot is (1 t/m 4 mensen).
 - Elke bot op de iPad hoort bij een vaste computerspeler op de Switch. Bot 1 op de iPad is dus ook "Bot 1" op de Switch.
 - Iedere deelnemer heeft een **naam** en een **figuur** (eigen PNG, zie `assets/README.md`).
-- **Startworp:** aan het begin van een nieuw spel gooit iedereen één voor één, in het dobbelscherm. Pommie legt het kort uit ("Wie het hoogst gooit, mag beginnen!").
-  - Mensen tikken zelf op het blok. Bots gooien zelf, waarna je tikt om door te gaan.
-  - Gooien spelers hetzelfde, dan gooien alleen die spelers opnieuw, tot alles beslist is.
-  - Daarna zie je de volgorde 1 t/m 4 in beeld en tik je op "Start!".
+- **Startworp:** aan het begin van een nieuw spel is het scherm verdeeld in 4 vakken, één per speler, elk met een eigen figuur en dobbelblok. Pommie legt het kort uit ("Wie het hoogst gooit, mag beginnen!").
+  - Mensen tikken op hun eigen vak om te gooien, in welke volgorde ook. Bots gooien zelf, kort na elkaar.
+  - Gooien spelers hetzelfde, dan zegt Pommie dat en gooien alleen die vakken opnieuw, tot alles beslist is. De andere vakken worden donker.
+  - Het vak van wie begint licht goud op. Na een tik zie je de volgorde 1 t/m 4 in beeld en tik je op "Start!".
   - De hoogste worp begint. De volgorde blijft het hele spel gelijk en wordt opgeslagen.
 
 ---

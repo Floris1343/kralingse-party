@@ -109,6 +109,25 @@ describe('de startworp (§2)', () => {
     expect(naStartworp(geladen)).toEqual(naStartworp(half));
   });
 
+  it('iedereen gooit op zijn eigen blok: de volgorde van gooien maakt niet uit', () => {
+    let s = nieuw(2);
+    for (const speler of [2, 0, 3]) s = gooiStartworp(s, speler);
+    expect(s.fase).toEqual({ soort: 'startworp', teGooien: [1] });
+    expect(s.startworpen[1]).toEqual([]);
+    expect(() => gooiStartworp(s, 0)).toThrow();
+    s = gooiStartworp(s, 1);
+    expect(s.startworpen.every((w) => w.length >= 1)).toBe(true);
+    expect(['startworp', 'startVolgorde']).toContain(s.fase.soort);
+  });
+
+  it('bots gooien ook als een mens nog niet gegooid heeft', () => {
+    const s = nieuwSpel(bord, keuzes({ spelers: keuzes().spelers.map((sp, i) => ({ ...sp, isBot: i >= 2 })) }), 6);
+    const na = speelBotsAf(s, bord);
+    expect(na.fase).toEqual({ soort: 'startworp', teGooien: [0, 1] });
+    expect(na.startworpen[2]).toHaveLength(1);
+    expect(na.startworpen[3]).toHaveLength(1);
+  });
+
   it('gooien kan alleen in de startworp, en Start! alleen als de volgorde vaststaat', () => {
     expect(() => startSpel(nieuw())).toThrow();
     expect(() => gooiStartworp(naStartworp(nieuw()))).toThrow();

@@ -35,8 +35,6 @@ export const TEMPO = {
   worpUitslag: 1650,
   /** De uitslag van de worp van een bot (die tikt niet). */
   botWorpUitslag: 1500,
-  /** Bij de startworp (eerst 1500). */
-  startworpUitslag: 2250,
   /** Een bot "tikt" na zo lang zelf op het blok (eerst 750, toen 1000). */
   botGooit: 300,
   /** "Beurt van Bot 1" in beeld (eerst 600). */

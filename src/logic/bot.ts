@@ -18,7 +18,7 @@ import { botKiestZijpad } from './splitsing';
 export function wachtOpBot(state: GameState): boolean {
   switch (state.fase.soort) {
     case 'startworp':
-      return state.spelers[state.fase.teGooien[0]].isBot;
+      return state.fase.teGooien.some((i) => state.spelers[i].isBot);
     case 'dobbelen':
     case 'lopen':
     case 'sterKopen':
@@ -39,7 +39,7 @@ export function botActie(state: GameState, bord: Bord): GameState | null {
   if (!wachtOpBot(state)) return null;
   switch (state.fase.soort) {
     case 'startworp':
-      return gooiStartworp(state);
+      return gooiStartworp(state, state.fase.teGooien.find((i) => state.spelers[i].isBot));
     case 'dobbelen': {
       const speler = spelerAanZet(state);
       if (!state.fase.gebruikt) {
