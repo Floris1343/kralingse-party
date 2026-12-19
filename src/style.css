@@ -290,6 +290,7 @@ h1, h2, h3 { font-family: var(--kp-font-kop); margin: 0; }
 }
 
 /* Pommie met tekstballon (tik om weg te halen) */
+.pommie-vang { position: absolute; inset: 0; z-index: 30; }
 .pommie-moment {
   position: absolute;
   left: calc(8px + var(--veilig-links));

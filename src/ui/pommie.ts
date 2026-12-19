@@ -56,22 +56,28 @@ export interface PommieOpties {
 /** Hoe lang je nodig hebt om een tekst te lezen: ongeveer 1,6 s plus 45 ms per teken, hoogstens 6 s. */
 export const leestijd = (tekst: string) => Math.min(6000, 1600 + tekst.length * 45);
 
-/** Pommie komt in beeld met een tekstballon. Klaar als hij weg is (getikt of na de leestijd). */
+/**
+ * Pommie komt in beeld met een tekstballon. Klaar als hij weg is: na de leestijd, of zodra je
+ * ergens op het scherm tikt (dan gaat het meteen door naar de volgende tekst). Een doorzichtige
+ * laag over het hele scherm vangt die tik op, zodat hij niet per ongeluk een knop eronder raakt.
+ */
 export function pommieZegt(laag: HTMLElement, tekst: string, opties: PommieOpties = {}): Promise<void> {
-  const el = maak('div', `pommie-moment${opties.klasse ? ` ${opties.klasse}` : ''}`);
+  const vang = maak('div', `pommie-vang${opties.klasse ? ` ${opties.klasse}` : ''}`);
+  const el = maak('div', 'pommie-moment');
   el.innerHTML = `
     <img class="pommie-plaatje" src="${asset('personages/pommie.svg')}" alt="Pommie">
     <div class="ballon ballon-links"><div class="ballon-naam">Pommie</div><p></p></div>`;
-  laag.append(el);
+  vang.append(el);
+  laag.append(vang);
   const stop = brabbelIn(el.querySelector('p')!, tekst);
   return new Promise((r) => {
     const weg = () => {
       clearTimeout(t);
       stop();
-      el.remove();
+      vang.remove();
       r();
     };
     const t = setTimeout(weg, opties.autoMs ?? leestijd(tekst));
-    el.addEventListener('click', weg, { once: true });
+    vang.addEventListener('click', weg, { once: true });
   });
 }
